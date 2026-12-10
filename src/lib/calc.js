@@ -1,5 +1,5 @@
 // Toda la lógica de cálculo, equivalente a las fórmulas del Excel.
-import { addMes, mesKey } from './format'
+import { addMes, mesKey } from './format.js'
 
 export const catById = (cfg, id) => cfg.categorias.find((c) => c.id === id)
 export const boteById = (cfg, id) => cfg.botes.find((b) => b.id === id)
@@ -206,21 +206,21 @@ export function presupuestoMes(movs, cfg, mes) {
 
 // Hipoteca: tabla de amortización desde el mes de inicio
 export function hipotecaTabla(cfg, meses = 480) {
+  // Igual que el Excel: intereses = capital × tipo / 12 (sin redondear), cuota = MIN(cuota; capital + intereses)
   const h = cfg.hipoteca || {}
   let capital = Number(h.capital) || 0
-  const cuota = Number(h.cuota) || 0
+  const cuotaBase = Number(h.cuota) || 0
   let tipo = Number(h.tipo) || 0
   const filas = []
   let k = cfg.inicio
-  for (let i = 0; i < meses && capital > 0.005 && cuota > 0; i++) {
+  for (let i = 0; i < meses && capital > 0.000001 && cuotaBase > 0; i++) {
     if (h.cambios && h.cambios[k] != null && h.cambios[k] !== '') tipo = Number(h.cambios[k])
-    const intereses = Math.round(capital * (tipo / 12) * 100) / 100
-    let amort = Math.round((cuota - intereses) * 100) / 100
-    if (amort <= 0) break
-    let c = cuota
-    if (amort > capital) { amort = capital; c = capital + intereses }
-    capital = Math.round((capital - amort) * 100) / 100
-    filas.push({ mes: k, cuota: c, intereses, amortizacion: amort, capital, tipo })
+    const intereses = capital * tipo / 12
+    const cuota = Math.min(cuotaBase, capital + intereses)
+    const amortizacion = cuota - intereses
+    if (amortizacion <= 0) break
+    capital = Math.max(0, capital - amortizacion)
+    filas.push({ mes: k, cuota, intereses, amortizacion, capital, tipo })
     k = addMes(k, 1)
   }
   return filas

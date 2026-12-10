@@ -87,7 +87,7 @@ export default function Ajustes() {
         <button className="mov" style={{ width: '100%', textAlign: 'left', gridTemplateColumns: '44px 1fr 18px' }} onClick={exportar}><div className="emo"><Download size={18} /></div><div><div className="t">Exportar movimientos (CSV)</div><div className="s">Se abre en Excel o Google Sheets</div></div><ChevronRight size={16} className="tenue" /></button>
         {!MODO_DEMO && <button className="mov" style={{ width: '100%', textAlign: 'left', gridTemplateColumns: '44px 1fr 18px' }} onClick={() => supabase.auth.signOut()}><div className="emo"><LogOut size={18} /></div><div><div className="t">Cerrar sesión</div><div className="s">{sesion.user?.email} · {nombre(cfg, yo)}</div></div><ChevronRight size={16} className="tenue" /></button>}
       </Glass>
-      <div className="mini tenue" style={{ textAlign: 'center', margin: '22px 0 0' }}>FINANZAS VA · hecho para {P.a} y {P.v} 💜</div>
+      <div className="mini tenue" style={{ textAlign: 'center', margin: '22px 0 0' }}>FINANZAS VA · hecho para {P.a} y {P.v} 💜<br />Versión {__VERSION__}</div>
 
       <EditorItem edit={edit} cfg={c} usado={edit && usado(edit.lista, edit.item.id)} onClose={() => setEdit(null)}
         onSave={(item) => { const l = c[edit.lista]; guardar({ ...c, [edit.lista]: edit.nuevo ? [...l, item] : l.map((x) => (x.id === item.id ? item : x)) }); setEdit(null) }}

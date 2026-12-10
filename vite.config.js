@@ -2,8 +2,12 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const ahora = new Date()
+const VERSION = `${ahora.getUTCDate()}/${ahora.getUTCMonth() + 1} ${String((ahora.getUTCHours() + 1) % 24).padStart(2, '0')}:${String(ahora.getUTCMinutes()).padStart(2, '0')}`
+
 export default defineConfig({
   base: './',
+  define: { __VERSION__: JSON.stringify(VERSION) },
   plugins: [
     react(),
     VitePWA({

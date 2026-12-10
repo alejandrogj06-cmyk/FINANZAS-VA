@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { euro, mesNombre } from '../lib/format'
 
 export const PALETA = ['#a98bff', '#4cc9ff', '#ff6b8b', '#34e0a1', '#ffc15e', '#ff8fd8', '#7aa2ff', '#5ef0e0', '#ff9a4d', '#c6f36b', '#e08bff', '#62b6ff', '#ffd76b', '#8ef5b8', '#ff7aa8', '#9fb4ff', '#6be3ff', '#ffb38a', '#b8a3ff', '#7cf7c9']
@@ -75,7 +76,8 @@ export function Hoja({ abierta, onClose, titulo, children }) {
     }
   }, [abierta])
   if (!abierta) return null
-  return (
+  // Se monta directamente en <body> para que siempre se coloque respecto a la pantalla
+  return createPortal(
     <>
       <div className="velo" onClick={() => cerrar.current()} />
       <div className="glass hoja" role="dialog" aria-modal="true">
@@ -83,7 +85,8 @@ export function Hoja({ abierta, onClose, titulo, children }) {
         {titulo && <h3>{titulo}</h3>}
         {children}
       </div>
-    </>
+    </>,
+    document.body
   )
 }
 

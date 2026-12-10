@@ -201,6 +201,6 @@ select.inp option { background: #1b1f45; }
 
 .leyenda { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--txt2); font-weight: 600; }
 .leyenda i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
-.anim-in { animation: entra .5s cubic-bezier(.2,.9,.3,1) both; }
+.anim-in { animation: entra .5s cubic-bezier(.2,.9,.3,1) backwards; }
 @keyframes entra { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }

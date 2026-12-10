@@ -59,6 +59,7 @@ function desbloquearScroll() {
 }
 
 export function Hoja({ abierta, onClose, titulo, children }) {
+  const ref = useRef(null)
   const cerrar = useRef(onClose)
   cerrar.current = onClose
   useLayoutEffect(() => {
@@ -68,8 +69,36 @@ export function Hoja({ abierta, onClose, titulo, children }) {
     const t = setTimeout(() => document.querySelector('.hoja [data-autofocus]')?.focus({ preventScroll: true }), 80)
     const esc = (e) => e.key === 'Escape' && cerrar.current()
     window.addEventListener('keydown', esc)
+    // Teclado del móvil: la ventana se apoya justo encima y la casilla activa se centra dentro de ella
+    const vv = window.visualViewport
+    const ajustar = () => {
+      const el = ref.current
+      if (!el || !vv) return
+      const teclado = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      el.style.bottom = `${teclado}px`
+      el.style.maxHeight = `${Math.round(vv.height * 0.94)}px`
+    }
+    let tf
+    const alEnfocar = (e) => {
+      const el = ref.current
+      if (!el || !el.contains(e.target) || e.target.tagName !== 'INPUT') return
+      clearTimeout(tf)
+      tf = setTimeout(() => {
+        ajustar()
+        const r = e.target.getBoundingClientRect(), h = el.getBoundingClientRect()
+        if (r.top < h.top + 60 || r.bottom > h.bottom - 20) el.scrollBy({ top: r.top - h.top - h.height / 3, behavior: 'smooth' })
+      }, 280)
+    }
+    vv?.addEventListener('resize', ajustar)
+    vv?.addEventListener('scroll', ajustar)
+    document.addEventListener('focusin', alEnfocar)
+    ajustar()
     return () => {
       clearTimeout(t)
+      clearTimeout(tf)
+      vv?.removeEventListener('resize', ajustar)
+      vv?.removeEventListener('scroll', ajustar)
+      document.removeEventListener('focusin', alEnfocar)
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur()
       window.removeEventListener('keydown', esc)
       desbloquearScroll()
@@ -80,7 +109,7 @@ export function Hoja({ abierta, onClose, titulo, children }) {
   return createPortal(
     <>
       <div className="velo" onClick={() => cerrar.current()} />
-      <div className="glass hoja" role="dialog" aria-modal="true">
+      <div ref={ref} className="glass hoja" role="dialog" aria-modal="true">
         <div className="asa" />
         {titulo && <h3>{titulo}</h3>}
         {children}
@@ -108,7 +137,7 @@ export function Anillo({ valor = 0, tam = 120, grosor = 12, colores = ['#a98bff'
     <div style={{ position: 'relative', width: tam, height: tam, flex: 'none' }}>
       <svg width={tam} height={tam} style={{ transform: 'rotate(-90deg)' }}>
         <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={colores[0]} /><stop offset="1" stopColor={colores[1]} /></linearGradient></defs>
-        <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth={grosor} />
+        <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" style={{ stroke: 'rgb(var(--tinta) / .1)' }} strokeWidth={grosor} />
         <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke={`url(#${id})`} strokeWidth={grosor} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - v)} style={{ transition: 'stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)', filter: `drop-shadow(0 0 6px ${colores[0]}88)` }} />
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>{children}</div>
@@ -125,7 +154,7 @@ export function Donut({ datos, tam = 200, grosor = 26, centro }) {
   return (
     <div style={{ position: 'relative', width: tam, height: tam, margin: '0 auto' }}>
       <svg width={tam} height={tam} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth={grosor} />
+        <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" style={{ stroke: 'rgb(var(--tinta) / .08)' }} strokeWidth={grosor} />
         {total > 0 && datos.map((d, i) => {
           const len = (d.valor / total) * C
           const el = <circle key={i} cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke={d.color} strokeWidth={grosor} strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-acc} strokeLinecap="butt" style={{ filter: `drop-shadow(0 0 5px ${d.color}66)` }} />
@@ -155,16 +184,16 @@ export function Grafico12({ serie, mesSel, onMes, hasta }) {
         <linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5ef5c0" /><stop offset="1" stopColor="#34e0a1" stopOpacity=".35" /></linearGradient>
         <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8fa6" /><stop offset="1" stopColor="#ff6b8b" stopOpacity=".35" /></linearGradient>
       </defs>
-      <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="rgba(255,255,255,.15)" />
+      <line x1="0" x2={W} y1={y(0)} y2={y(0)} style={{ stroke: 'rgb(var(--tinta) / .15)' }} />
       {serie.map((s, i) => {
         const x = i * bw
         const sel = s.mes === mesSel
         return (
           <g key={s.mes} onClick={() => onMes?.(s.mes)} style={{ cursor: 'pointer' }}>
-            {sel && <rect x={x + 1} y={0} width={bw - 2} height={H - 4} rx="9" fill="rgba(255,255,255,.09)" />}
+            {sel && <rect x={x + 1} y={0} width={bw - 2} height={H - 4} rx="9" style={{ fill: 'rgb(var(--tinta) / .08)' }} />}
             <rect x={x + bw * 0.18} y={y(s.ingresos)} width={bw * 0.3} height={Math.max(0, y(0) - y(s.ingresos))} rx="3" fill="url(#gi)" />
             <rect x={x + bw * 0.52} y={y(s.gastos)} width={bw * 0.3} height={Math.max(0, y(0) - y(s.gastos))} rx="3" fill="url(#gg)" />
-            <text x={x + bw / 2} y={H - 4} textAnchor="middle" fontSize="9.5" fontWeight={sel ? 800 : 600} fill={sel ? '#fff' : 'rgba(255,255,255,.45)'}>{mesNombre(s.mes, true).split(' ')[0]}</text>
+            <text x={x + bw / 2} y={H - 4} textAnchor="middle" fontSize="9.5" fontWeight={sel ? 800 : 600} style={{ fill: sel ? 'var(--txt)' : 'var(--txt3)' }}>{mesNombre(s.mes, true).split(' ')[0]}</text>
           </g>
         )
       })}
@@ -188,7 +217,7 @@ export function Area({ puntos, color = '#4cc9ff', alto = 120, etiquetas }) {
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".45" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
       <path d={`${d} L${x(puntos.length - 1)},${H - 14} L${x(0)},${H - 14} Z`} fill={`url(#${id})`} />
       <path d={d} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 5px ${color})` }} />
-      {etiquetas && etiquetas.map((t, i) => <text key={i} x={i === 0 ? p : W - p} y={H - 2} textAnchor={i === 0 ? 'start' : 'end'} fontSize="10" fill="rgba(255,255,255,.45)" fontWeight="600">{t}</text>)}
+      {etiquetas && etiquetas.map((t, i) => <text key={i} x={i === 0 ? p : W - p} y={H - 2} textAnchor={i === 0 ? 'start' : 'end'} fontSize="10" style={{ fill: 'var(--txt3)' }} fontWeight="600">{t}</text>)}
     </svg>
   )
 }

@@ -142,9 +142,14 @@ function Saldos() {
       <div className="mini tenue" style={{ padding: '0 6px' }}>Comprobación: la variación del mes debería parecerse al ahorro total menos lo pagado con botes.</div>
       <Hoja abierta={!!ed} onClose={() => setEd(null)} titulo={ed ? `Saldos · ${mesNombre(ed)}` : ''}>
         <div className="sec" style={{ marginTop: 0 }}>Cuentas</div>
-        {cfg.cuentas.map((c) => <label key={c.id} className="campo"><span>{c.nombre}</span><input className="inp" inputMode="decimal" placeholder="—" value={vals[c.id] ?? ''} onChange={(e) => setVals({ ...vals, [c.id]: e.target.value.replace(/[^\d,.\-]/g, '') })} /></label>)}
-        <div className="sec">Carteras de inversión (valor)</div>
-        {cfg.botes.filter((b) => b.tipo === 'cartera').map((c) => <label key={c.id} className="campo"><span>{c.nombre}</span><input className="inp" inputMode="decimal" placeholder="—" value={vals[c.id] ?? ''} onChange={(e) => setVals({ ...vals, [c.id]: e.target.value.replace(/[^\d,.\-]/g, '') })} /></label>)}
+        <div className="campos2">
+          {cfg.cuentas.map((c) => <label key={c.id} className="campo"><span>{c.nombre}</span><input className="inp" inputMode="decimal" enterKeyHint="next" placeholder="—" value={vals[c.id] ?? ''} onChange={(e) => setVals({ ...vals, [c.id]: e.target.value.replace(/[^\d,.\-]/g, '') })} /></label>)}
+        </div>
+        <div className="sec" style={{ marginTop: 6 }}>Carteras (valor)</div>
+        <div className="campos2">
+          {cfg.botes.filter((b) => b.tipo === 'cartera').map((c) => <label key={c.id} className="campo"><span>{c.nombre}</span><input className="inp" inputMode="decimal" enterKeyHint="next" placeholder="—" value={vals[c.id] ?? ''} onChange={(e) => setVals({ ...vals, [c.id]: e.target.value.replace(/[^\d,.\-]/g, '') })} /></label>)}
+        </div>
+        <div className="entre peq" style={{ margin: '4px 4px 12px' }}><span className="muted">Patrimonio de este mes</span><span className="b num">{Object.values(vals).some((x) => x !== '') ? euro(Object.values(vals).reduce((t, x) => t + (x === '' ? 0 : parseNum(x)), 0)) : '—'}</span></div>
         <button className="btn pri" onClick={guardar}>Guardar saldos</button>
       </Hoja>
     </>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Plus, Trash2, LogOut, Download, ChevronRight } from 'lucide-react'
 import { useApp } from '../App'
-import { Glass, Hoja, vibrar } from '../components/ui'
+import { Glass, Hoja, Seg, vibrar } from '../components/ui'
+import { getTema, setTema } from '../lib/tema'
 import { EMOJIS } from '../lib/defaults'
 import { parseNum, porc, uid } from '../lib/format'
 import { supabase, MODO_DEMO } from '../lib/store'
@@ -11,6 +12,7 @@ export default function Ajustes() {
   const { cfg, movs, store, accion, sesion, yo } = useApp()
   const [c, setC] = useState(cfg)
   const [edit, setEdit] = useState(null) // {lista, item}
+  const [tema, setTemaSt] = useState(getTema)
   useEffect(() => setC(cfg), [cfg])
   const guardar = (nuevo, msg = 'Ajustes guardados') => { setC(nuevo); accion(() => store.saveConfig(nuevo), msg) }
   const P = c.personas
@@ -37,6 +39,12 @@ export default function Ajustes() {
   return (
     <div>
       <div className="titulo">Ajustes</div>
+
+      <div className="sec">Apariencia</div>
+      <Glass pad>
+        <Seg opciones={[{ v: 'auto', l: 'Automático' }, { v: 'claro', l: 'Claro' }, { v: 'oscuro', l: 'Oscuro' }]} valor={tema} onChange={(t) => { setTema(t); setTemaSt(t) }} />
+        <div className="mini tenue" style={{ marginTop: 8 }}>Automático sigue el modo del móvil. Se guarda en cada teléfono.</div>
+      </Glass>
 
       <div className="sec">Personas</div>
       <Glass pad>

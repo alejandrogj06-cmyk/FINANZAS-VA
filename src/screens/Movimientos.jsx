@@ -42,7 +42,7 @@ export default function Movimientos() {
         <Glass className="buscador"><Search size={18} className="tenue" /><input placeholder="Buscar concepto, categoría, importe…" value={q} onChange={(e) => setQ(e.target.value)} />{q && <button onClick={() => setQ('')}><X size={18} /></button>}</Glass>
         <div className="chips">
           {[['todos', 'Todos'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['meta', 'Metas']].map(([v, l]) => <button key={v} className={`chipsel ${tipo === v ? 'on' : ''}`} onClick={() => setTipo(v)}>{l}</button>)}
-          <span style={{ width: 1, background: 'rgba(255,255,255,.15)', margin: '4px 2px' }} />
+          <span style={{ width: 1, background: 'rgb(var(--tinta) / .15)', margin: '4px 2px' }} />
           {[['todos', 'Todos'], ['c', cfg.personas.c], ['a', cfg.personas.a], ['v', cfg.personas.v]].map(([v, l]) => <button key={'q' + v} className={`chipsel ${quien === v ? 'on' : ''}`} onClick={() => setQuien(v)}>{v === 'todos' ? '👥' : l}</button>)}
         </div>
       </div>

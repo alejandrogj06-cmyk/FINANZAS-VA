@@ -22,4 +22,4 @@ npm run dev        # sin variables de Supabase arranca en modo demo (datos en el
 ## Base de datos
 1. Ejecuta `supabase/schema.sql` en el SQL Editor de Supabase.
 2. `node scripts/seed.mjs email1 email2` genera `supabase/seed.local.sql` (no se sube a GitHub) con la configuración del Excel; ejecútalo también.
-3. En GitHub → Settings → Secrets and variables → Actions → Variables: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+3. La URL del proyecto y la clave pública (anon) están en `.env.production`. Esa clave es pública por diseño: lo que protege los datos son las reglas de seguridad (RLS) de `supabase/schema.sql`.

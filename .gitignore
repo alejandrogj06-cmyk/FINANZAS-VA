@@ -2,5 +2,6 @@ node_modules
 dist
 .env
 .env.*
+!.env.production
 src/seed.local.js
 supabase/seed.local.sql

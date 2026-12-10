@@ -1,0 +1,6 @@
+node_modules
+dist
+.env
+.env.*
+src/seed.local.js
+supabase/seed.local.sql

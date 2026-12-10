@@ -13,7 +13,7 @@ export default function Presupuesto() {
 
   const abrir = (e) => { setEdit(e); setVal(e.valor ? String(e.valor).replace('.', ',') : '') }
   const guardar = () => {
-    const n = parseNum(val)
+    const n = val.trim() === '' ? null : parseNum(val)
     let cfg2
     if (edit.tipo === 'ing') cfg2 = { ...cfg, ingresosPrevistos: { ...cfg.ingresosPrevistos, [edit.id]: n } }
     else if (edit.hipoteca) cfg2 = { ...cfg, hipoteca: { ...cfg.hipoteca, cuota: n } }

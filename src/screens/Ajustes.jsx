@@ -19,7 +19,7 @@ export default function Ajustes() {
     <label className="campo"><span>{label}</span><input className="inp" defaultValue={valor} key={valor} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== valor && onSave(e.target.value.trim())} /></label>
   )
   const campoNum = (label, valor, onSave, suf = '€') => (
-    <label className="campo"><span>{label} ({suf})</span><input className="inp" inputMode="decimal" defaultValue={valor != null ? String(valor).replace('.', ',') : ''} key={String(valor)} onBlur={(e) => { const n = parseNum(e.target.value); if (n !== Number(valor)) onSave(n) }} /></label>
+    <label className="campo"><span>{label} ({suf})</span><input className="inp" inputMode="decimal" defaultValue={valor != null ? String(valor).replace('.', ',') : ''} key={String(valor)} onBlur={(e) => { const n = e.target.value.trim() === '' ? null : parseNum(e.target.value); if (n !== (valor ?? null)) onSave(n) }} /></label>
   )
 
   const exportar = () => {
@@ -71,11 +71,11 @@ export default function Ajustes() {
       </Glass>
 
       <Lista titulo="Categorías" items={c.categorias} render={(x) => <><span className="emo" style={{ width: 36, height: 36, fontSize: 18 }}>{x.emoji}</span><div style={{ flex: 1 }}><div className="b">{x.nombre}</div><div className="mini tenue">{x.tipo === 'ingreso' ? 'Ingreso' : x.tipo === 'anual' ? 'Gasto anual' : `Mensual${x.grupo ? ' · ' + x.grupo : ''}`}</div></div></>}
-        onAdd={() => setEdit({ lista: 'categorias', item: { id: uid(), nombre: '', tipo: 'mensual', grupo: '', emoji: '⭐', presupuesto: 0 }, nuevo: true })}
+        onAdd={() => setEdit({ lista: 'categorias', item: { id: uid(), nombre: '', tipo: 'mensual', grupo: '', emoji: '⭐', presupuesto: null }, nuevo: true })}
         onEdit={(x) => setEdit({ lista: 'categorias', item: { ...x } })} />
 
       <Lista titulo="Botes y carteras" items={c.botes} render={(x) => <><span className="emo" style={{ width: 36, height: 36, fontSize: 18 }}>{x.emoji}</span><div style={{ flex: 1 }}><div className="b">{x.nombre}</div><div className="mini tenue">{x.tipo === 'cartera' ? 'Cartera de inversión' : 'Bote'} · {nombre(c, x.titular || 'c')}</div></div></>}
-        onAdd={() => setEdit({ lista: 'botes', item: { id: uid(), nombre: '', tipo: 'bote', titular: 'c', emoji: '🎁', saldoInicial: 0, objetivo: 0, aportacionPrevista: 0 }, nuevo: true })}
+        onAdd={() => setEdit({ lista: 'botes', item: { id: uid(), nombre: '', tipo: 'bote', titular: 'c', emoji: '🎁', saldoInicial: null, objetivo: null, aportacionPrevista: null }, nuevo: true })}
         onEdit={(x) => setEdit({ lista: 'botes', item: { ...x } })} />
 
       <Lista titulo="Cuentas (foto mensual de saldos)" items={c.cuentas} render={(x) => <><span className="emo" style={{ width: 36, height: 36, fontSize: 18 }}>🏦</span><div style={{ flex: 1 }}><div className="b">{x.nombre}</div><div className="mini tenue">{nombre(c, x.titular || 'c')}</div></div></>}
@@ -126,7 +126,7 @@ function EditorItem({ edit, cfg, usado, onClose, onSave, onDelete }) {
       {l === 'categorias' && <>
         <div className="campo"><span>Tipo</span><div className="chips">{[['mensual', 'Gasto mensual'], ['anual', 'Gasto anual'], ['ingreso', 'Ingreso']].map(([v, t]) => <button key={v} className={`chipsel ${it.tipo === v ? 'on' : ''}`} onClick={() => set('tipo', v)}>{t}</button>)}</div></div>
         {it.tipo === 'mensual' && <label className="campo"><span>Grupo (solo visual)</span><input className="inp" value={it.grupo || ''} onChange={(e) => set('grupo', e.target.value)} placeholder="Vivienda, Suministros, Día a día…" /></label>}
-        {it.tipo !== 'ingreso' && !it.hipoteca && <label className="campo"><span>{it.tipo === 'anual' ? 'Importe anual (€)' : 'Presupuesto mensual (€)'}</span><input className="inp" inputMode="decimal" value={String(it.presupuesto ?? '').replace('.', ',')} onChange={(e) => set('presupuesto', parseNum(e.target.value))} /></label>}
+        {it.tipo !== 'ingreso' && !it.hipoteca && <label className="campo"><span>{it.tipo === 'anual' ? 'Importe anual (€)' : 'Presupuesto mensual (€)'}</span><input className="inp" inputMode="decimal" defaultValue={it.presupuesto == null ? '' : String(it.presupuesto).replace('.', ',')} onChange={(e) => set('presupuesto', (e.target.value.trim() === '' ? null : parseNum(e.target.value)))} /></label>}
       </>}
       {l === 'botes' && <>
         <div className="campo"><span>Tipo</span><div className="chips">{[['bote', 'Bote'], ['cartera', 'Cartera de inversión']].map(([v, t]) => <button key={v} className={`chipsel ${it.tipo === v ? 'on' : ''}`} onClick={() => set('tipo', v)}>{t}</button>)}</div></div>

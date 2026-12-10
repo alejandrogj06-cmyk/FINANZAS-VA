@@ -160,7 +160,7 @@ export function carterasEstado(movs, saldos, cfg) {
       const valorActual = registros.length ? Number(registros[registros.length - 1].valor) : null
       const resultado = valorActual != null ? valorActual - valorInicial - aportado : null
       const base = valorInicial + aportado
-      return { cartera: b, aportado, valorInicial, valorActual, resultado, rentabilidad: resultado != null && base > 0 ? resultado / base : null, serie: registros }
+      return { cartera: b, aportado, valorInicial, tieneInicial: vi != null, valorActual, resultado, rentabilidad: resultado != null && base > 0 ? resultado / base : null, serie: registros }
     })
 }
 

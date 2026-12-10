@@ -44,7 +44,7 @@ function Botes() {
     { k: 'objetivo', l: 'Objetivo', v: b.bote.objetivo },
     { k: 'aportacionPrevista', l: 'Aportación mensual prevista', v: b.bote.aportacionPrevista },
     { k: 'saldoInicial', l: 'Saldo inicial', v: b.bote.saldoInicial },
-  ], (o) => accion(() => store.saveConfig({ ...cfg, botes: cfg.botes.map((x) => (x.id === b.bote.id ? { ...x, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v ?? 0])) } : x)) }), 'Bote actualizado'))
+  ], (o) => accion(() => store.saveConfig({ ...cfg, botes: cfg.botes.map((x) => (x.id === b.bote.id ? { ...x, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v])) } : x)) }), 'Bote actualizado'))
 
   return (
     <>
@@ -84,16 +84,16 @@ function Inversion() {
     <>
       <Glass className="heroe" fuerte>
         <div className="etq">Valor de las carteras</div>
-        <div className="cifra num">{euro(tot.val)}</div>
-        <div className="fila" style={{ gap: 6, flexWrap: 'wrap' }}><span className="chip">Aportado {euro(tot.apor)}</span><span className={`chip ${res >= 0 ? 'c-ingreso' : 'c-gasto'}`}>{res >= 0 ? '▲' : '▼'} {euro(res)}</span></div>
+        <div className="cifra num">{cs.some((c) => c.valorActual != null) ? euro(tot.val) : '—'}</div>
+        <div className="fila" style={{ gap: 6, flexWrap: 'wrap' }}><span className="chip">Aportado {euro(tot.apor)}</span>{cs.some((c) => c.valorActual != null) && <span className={`chip ${res >= 0 ? 'c-ingreso' : 'c-gasto'}`}>{res >= 0 ? '▲' : '▼'} {euro(res)}</span>}</div>
       </Glass>
       {cs.map((c) => (
-        <Glass key={c.cartera.id} pad press onClick={() => abrir(`${c.cartera.emoji} ${c.cartera.nombre}`, [{ k: 'aportacionPrevista', l: 'Aportación mensual prevista', v: c.cartera.aportacionPrevista }], (o) => accion(() => store.saveConfig({ ...cfg, botes: cfg.botes.map((x) => (x.id === c.cartera.id ? { ...x, aportacionPrevista: o.aportacionPrevista ?? 0 } : x)) }), 'Guardado'))}>
-          <div className="entre"><div className="fila"><div className="emo">{c.cartera.emoji}</div><div><div className="b">{c.cartera.nombre}</div><div className="mini tenue">Aporta {euro(c.cartera.aportacionPrevista || 0)}/mes</div></div></div>
+        <Glass key={c.cartera.id} pad press onClick={() => abrir(`${c.cartera.emoji} ${c.cartera.nombre}`, [{ k: 'aportacionPrevista', l: 'Aportación mensual prevista', v: c.cartera.aportacionPrevista }], (o) => accion(() => store.saveConfig({ ...cfg, botes: cfg.botes.map((x) => (x.id === c.cartera.id ? { ...x, aportacionPrevista: o.aportacionPrevista } : x)) }), 'Guardado'))}>
+          <div className="entre"><div className="fila"><div className="emo">{c.cartera.emoji}</div><div><div className="b">{c.cartera.nombre}</div><div className="mini tenue">{c.cartera.aportacionPrevista != null ? `Aporta ${euro(c.cartera.aportacionPrevista)}/mes` : 'Aportación prevista sin rellenar'}</div></div></div>
             <div style={{ textAlign: 'right' }}><div className="b num" style={{ fontSize: 20 }}>{c.valorActual != null ? euro(c.valorActual) : '—'}</div>{c.rentabilidad != null && <div className={`mini b ${c.resultado >= 0 ? 'c-ingreso' : 'c-gasto'}`}>{c.resultado >= 0 ? '+' : ''}{euro(c.resultado)} · {porc(c.rentabilidad, true)}</div>}</div></div>
           {c.serie.length > 1 && <div style={{ marginTop: 12 }}><Area puntos={c.serie.map((s) => Number(s.valor))} color={c.resultado >= 0 ? '#34e0a1' : '#ff6b8b'} alto={90} /></div>}
           <table className="tabla" style={{ marginTop: 8 }}><tbody>
-            <tr><td className="muted">Valor inicial</td><td className="num">{euro(c.valorInicial)}</td></tr>
+            <tr><td className="muted">Valor inicial</td><td className="num">{c.tieneInicial ? euro(c.valorInicial) : '—'}</td></tr>
             <tr><td className="muted">Aportado desde el inicio</td><td className="num">{euro(c.aportado)}</td></tr>
           </tbody></table>
         </Glass>
@@ -167,7 +167,7 @@ function Hipoteca() {
     { k: 'capital', l: 'Capital pendiente al inicio', v: h.capital },
     { k: 'tipo', l: 'Tipo de interés anual (%)', v: h.tipo ? +(h.tipo * 100).toFixed(4) : '' },
     { k: 'cuota', l: 'Cuota mensual', v: h.cuota },
-  ], (o) => accion(() => store.saveConfig({ ...cfg, hipoteca: { ...h, capital: o.capital ?? 0, tipo: (o.tipo ?? 0) / 100, cuota: o.cuota ?? 0 } }), 'Hipoteca actualizada'))
+  ], (o) => accion(() => store.saveConfig({ ...cfg, hipoteca: { ...h, capital: o.capital, tipo: o.tipo == null ? null : o.tipo / 100, cuota: o.cuota } }), 'Hipoteca actualizada'))
   const cambiarTipo = () => abrir(`Nuevo tipo desde ${mesNombre(mes)}`, [{ k: 't', l: 'Tipo de interés anual (%)', v: h.cambios?.[mes] != null ? +(h.cambios[mes] * 100).toFixed(4) : '' }], (o) => {
     const cambios = { ...(h.cambios || {}) }
     if (o.t == null) delete cambios[mes]; else cambios[mes] = o.t / 100

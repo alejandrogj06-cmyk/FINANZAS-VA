@@ -60,7 +60,7 @@ export default function MovSheet({ mov, onClose }) {
       </div>
 
       <div className="importe-gr">
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center' }}><input inputMode="decimal" placeholder="0,00" value={txt} onChange={(e) => setTxt(e.target.value.replace(/[^\d,.]/g, ''))} autoFocus={!m.id} style={{ color: m.tipo === 'gasto' ? 'var(--gasto)' : m.tipo === 'ingreso' ? 'var(--ingreso)' : 'var(--meta)', width: txt ? `${Math.max(2, txt.length) * 0.62}em` : '3.4em', maxWidth: '80%' }} /><span className="tenue" style={{ fontSize: 34, fontWeight: 800, marginLeft: 6 }}>€</span></div>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center' }}><input inputMode="decimal" placeholder="0,00" value={txt} onChange={(e) => setTxt(e.target.value.replace(/[^\d,.]/g, ''))} data-autofocus={!m.id ? '' : undefined} style={{ color: m.tipo === 'gasto' ? 'var(--gasto)' : m.tipo === 'ingreso' ? 'var(--ingreso)' : 'var(--meta)', width: txt ? `${Math.max(2, txt.length) * 0.62}em` : '3.4em', maxWidth: '80%' }} /><span className="tenue" style={{ fontSize: 34, fontWeight: 800, marginLeft: 6 }}>€</span></div>
         {intento && err.importe && <div className="error">{err.importe}</div>}
       </div>
 

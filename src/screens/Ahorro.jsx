@@ -27,7 +27,7 @@ function useEditorNumeros() {
   const hoja = (
     <Hoja abierta={!!ed} onClose={() => setEd(null)} titulo={ed?.titulo}>
       {ed?.campos.map((c, i) => (
-        <label key={c.k} className="campo"><span>{c.l}</span><input className="inp" inputMode="decimal" autoFocus={i === 0} placeholder={c.ph || '—'} value={vals[c.k] ?? ''} onChange={(e) => setVals({ ...vals, [c.k]: e.target.value.replace(/[^\d,.\-]/g, '') })} /></label>
+        <label key={c.k} className="campo"><span>{c.l}</span><input className="inp" inputMode="decimal" data-autofocus={i === 0 ? '' : undefined} placeholder={c.ph || '—'} value={vals[c.k] ?? ''} onChange={(e) => setVals({ ...vals, [c.k]: e.target.value.replace(/[^\d,.\-]/g, '') })} /></label>
       ))}
       <button className="btn pri" onClick={() => { const out = Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v === '' ? null : parseNum(v)])); ed.onSave(out); setEd(null) }}>Guardar</button>
     </Hoja>

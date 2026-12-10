@@ -105,7 +105,7 @@ export default function Presupuesto() {
       </Glass>
 
       <Hoja abierta={!!edit} onClose={() => setEdit(null)} titulo={edit?.nombre}>
-        <div className="importe-gr"><input inputMode="decimal" autoFocus placeholder="0 €" value={val} onChange={(e) => setVal(e.target.value.replace(/[^\d,.]/g, ''))} /></div>
+        <div className="importe-gr"><input inputMode="decimal" data-autofocus="" placeholder="0 €" value={val} onChange={(e) => setVal(e.target.value.replace(/[^\d,.]/g, ''))} /></div>
         <button className="btn pri" onClick={guardar}>Guardar</button>
       </Hoja>
     </div>

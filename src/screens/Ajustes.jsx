@@ -117,7 +117,7 @@ function EditorItem({ edit, cfg, usado, onClose, onSave, onDelete }) {
   const titulares = [['c', cfg.personas.c], ['a', cfg.personas.a], ['v', cfg.personas.v]]
   return (
     <Hoja abierta onClose={onClose} titulo={edit.nuevo ? 'Añadir' : 'Editar'}>
-      <label className="campo"><span>Nombre</span><input className="inp" value={it.nombre} autoFocus={edit.nuevo} onChange={(e) => set('nombre', e.target.value)} /></label>
+      <label className="campo"><span>Nombre</span><input className="inp" value={it.nombre} data-autofocus={edit.nuevo ? '' : undefined} onChange={(e) => set('nombre', e.target.value)} /></label>
       {l !== 'cuentas' && (
         <div className="campo"><span>Icono</span>
           <div className="chips" style={{ flexWrap: 'wrap' }}>{EMOJIS.map((e) => <button key={e} className={`chipsel ${it.emoji === e ? 'on' : ''}`} style={{ fontSize: 20, padding: '6px 9px' }} onClick={() => set('emoji', e)}>{e}</button>)}</div>

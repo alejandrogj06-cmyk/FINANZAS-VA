@@ -41,19 +41,43 @@ export function Seg({ opciones, valor, onChange, className = '' }) {
   )
 }
 
+// Bloquea la página de detrás sin que salte (también al abrir/cerrar el teclado del móvil)
+let bloqueos = 0
+let scrollGuardado = 0
+function bloquearScroll() {
+  if (bloqueos++ > 0) return
+  scrollGuardado = window.scrollY
+  const b = document.body.style
+  b.position = 'fixed'; b.top = `-${scrollGuardado}px`; b.left = '0'; b.right = '0'; b.width = '100%'
+}
+function desbloquearScroll() {
+  if (--bloqueos > 0) return
+  const b = document.body.style
+  b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = ''
+  window.scrollTo(0, scrollGuardado)
+}
+
 export function Hoja({ abierta, onClose, titulo, children }) {
-  useEffect(() => {
+  const cerrar = useRef(onClose)
+  cerrar.current = onClose
+  useLayoutEffect(() => {
     if (!abierta) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const esc = (e) => e.key === 'Escape' && onClose()
+    bloquearScroll()
+    // Pone el cursor en la casilla principal sin mover la página
+    const t = setTimeout(() => document.querySelector('.hoja [data-autofocus]')?.focus({ preventScroll: true }), 80)
+    const esc = (e) => e.key === 'Escape' && cerrar.current()
     window.addEventListener('keydown', esc)
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', esc) }
-  }, [abierta, onClose])
+    return () => {
+      clearTimeout(t)
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur()
+      window.removeEventListener('keydown', esc)
+      desbloquearScroll()
+    }
+  }, [abierta])
   if (!abierta) return null
   return (
     <>
-      <div className="velo" onClick={onClose} />
+      <div className="velo" onClick={() => cerrar.current()} />
       <div className="glass hoja" role="dialog" aria-modal="true">
         <div className="asa" />
         {titulo && <h3>{titulo}</h3>}
